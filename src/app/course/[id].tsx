@@ -74,7 +74,7 @@ export default function CourseDetail() {
             <Meta icon="bar-chart-outline" text={course.level} />
             <Meta icon="time-outline" text={formatHours(course.totalMinutes)} />
             <Meta icon="play-circle-outline" text={`${course.lessonCount} Lessons`} />
-            <Meta icon="person-outline" text={course.instructor} />
+            {course.instructor ? <Meta icon="person-outline" text={course.instructor} /> : null}
           </View>
         </View>
 

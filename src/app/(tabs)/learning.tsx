@@ -116,7 +116,7 @@ export default function Learning() {
                   {c.title}
                 </Text>
                 <Text style={styles.by}>
-                  by {c.instructor} • {c.lessonCount} Lessons
+                  {c.instructor ? `by ${c.instructor} • ` : ""}{c.lessonCount} Lessons
                 </Text>
                 {c.enrolled ? (
                   <View style={styles.progressLine}>
