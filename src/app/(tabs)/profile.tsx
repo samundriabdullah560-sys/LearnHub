@@ -30,16 +30,31 @@ export default function Profile() {
   }
 
   const version = Constants.expoConfig?.version ?? "";
+  const displayName = me?.name ?? "Student";
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.brandRow}>
+        <View style={styles.brandIcon}>
+          <Ionicons name="school" size={16} color={colors.white} />
+        </View>
+        <Text style={styles.brand}>LearnHub</Text>
+        <Text style={styles.brandSub}>LMS</Text>
+      </View>
+
       <Text style={styles.title}>My Profile</Text>
       <Text style={styles.sub}>Manage your account and preferences</Text>
 
       <View style={styles.card}>
-        <View style={styles.avatarBig}>
-          <Text style={styles.avatarText}>{(me?.name ?? "S").charAt(0).toUpperCase()}</Text>
+        <View style={styles.bigAvatarWrap}>
+          <View style={styles.bigAvatar}>
+            <Text style={styles.bigAvatarText}>{displayName.charAt(0).toUpperCase()}</Text>
+          </View>
+          <View style={styles.editBadge}>
+            <Ionicons name="pencil" size={12} color={colors.white} />
+          </View>
         </View>
+
         {editing ? (
           <View style={{ width: "100%", gap: 10 }}>
             <TextInput
@@ -60,7 +75,11 @@ export default function Profile() {
           </View>
         ) : (
           <>
-            <Text style={styles.name}>{me?.name ?? "Student"}</Text>
+            <Text style={styles.name}>{displayName}</Text>
+            <View style={styles.roleBadge}>
+              <Ionicons name="briefcase" size={12} color={colors.primaryDark} />
+              <Text style={styles.roleText}>Intern Student</Text>
+            </View>
             <Pressable
               style={styles.editBtn}
               onPress={() => {
@@ -69,43 +88,52 @@ export default function Profile() {
               }}
             >
               <Text style={styles.editText}>Edit Profile</Text>
-              <Ionicons name="pencil-outline" size={16} color={colors.primaryDark} />
+              <Ionicons name="create-outline" size={16} color={colors.primaryDark} />
             </Pressable>
           </>
         )}
 
         <View style={styles.statsRow}>
-          <Stat value={stats?.enrolled ?? 0} label="Enrolled" />
-          <Stat value={stats?.completed ?? 0} label="Completed" />
-          <Stat value={stats?.xp ?? 0} label="XP Points" />
+          <Stat icon="play-circle-outline" value={stats?.enrolled ?? 0} label="Enrolled" />
+          <Stat icon="checkmark-circle-outline" value={stats?.completed ?? 0} label="Completed" />
+          <Stat icon="trophy-outline" value={stats?.xp ?? 0} label="XP Points" />
         </View>
       </View>
 
       <View style={styles.menu}>
-        <MenuRow icon="book-outline" title="My Courses" sub="Enrolled courses" onPress={() => router.push("/learning")} />
-        <MenuRow icon="settings-outline" title="Settings" sub="Language & more" onPress={() => soon("Settings")} />
+        <MenuRow icon="book-outline" title="My Courses" sub={`${stats?.enrolled ?? 0} courses enrolled`} onPress={() => router.push("/learning")} />
+        <MenuRow icon="settings-outline" title="Settings" sub="Notifications, language & more" onPress={() => soon("Settings")} />
         <MenuRow icon="notifications-outline" title="Notifications" sub="Manage alerts & reminders" onPress={() => soon("Notifications")} />
         <MenuRow icon="shield-checkmark-outline" title="Privacy & Security" sub="Password and account security" onPress={() => soon("Privacy & Security")} />
         <MenuRow icon="help-circle-outline" title="Help & Support" sub="FAQs and contact support" onPress={() => soon("Help & Support")} />
         <MenuRow icon="document-text-outline" title="About LearnHub" sub={`Version ${version}`} onPress={() => {}} last />
       </View>
 
-      <Pressable
-        style={styles.logout}
-        onPress={() => signOut()}
-      >
+      <Pressable style={styles.logout} onPress={() => signOut()}>
         <Ionicons name="log-out-outline" size={20} color={colors.white} />
         <Text style={styles.logoutText}>Logout</Text>
       </Pressable>
+      <Text style={styles.version}>Version {version}</Text>
     </ScrollView>
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+function Stat({
+  icon,
+  value,
+  label,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  value: number;
+  label: string;
+}) {
   return (
-    <View style={{ alignItems: "center", flex: 1 }}>
+    <View style={styles.stat}>
+      <View style={styles.statIcon}>
+        <Ionicons name={icon} size={18} color={colors.primary} />
+      </View>
       <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.sub}>{label}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
 }
@@ -117,7 +145,7 @@ function MenuRow({
   onPress,
   last,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
   title: string;
   sub: string;
   onPress: () => void;
@@ -130,7 +158,7 @@ function MenuRow({
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.rowTitle}>{title}</Text>
-        <Text style={styles.sub}>{sub}</Text>
+        <Text style={styles.statLabel}>{sub}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.muted} />
     </Pressable>
@@ -139,40 +167,79 @@ function MenuRow({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingTop: 56, paddingBottom: 32 },
+  content: { padding: 18, paddingTop: 58, paddingBottom: 28 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 16 },
+  brandIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brand: { fontSize: 15, fontWeight: "800", color: colors.text },
+  brandSub: { fontSize: 11, color: colors.primary, fontWeight: "700", marginTop: 2 },
   title: { fontSize: 28, fontWeight: "800", color: colors.text },
-  sub: { color: colors.muted, fontSize: 13 },
+  sub: { color: colors.muted, marginTop: 2 },
   card: {
     backgroundColor: colors.white,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 20,
     alignItems: "center",
     gap: 10,
     borderWidth: 1,
     borderColor: colors.border,
-    marginTop: 12,
-    marginBottom: 16,
+    marginTop: 16,
+    marginBottom: 18,
   },
-  avatarBig: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.primary,
+  bigAvatarWrap: { position: "relative", marginBottom: 4 },
+  bigAvatar: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 3,
+    borderColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { color: colors.white, fontWeight: "800", fontSize: 32 },
+  bigAvatarText: { color: colors.primaryDark, fontWeight: "800", fontSize: 36 },
+  editBadge: {
+    position: "absolute",
+    right: 0,
+    bottom: 2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   name: { fontSize: 22, fontWeight: "800", color: colors.text },
+  roleBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  roleText: { color: colors.primaryDark, fontSize: 12, fontWeight: "700" },
   editBtn: {
     flexDirection: "row",
     gap: 6,
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
+    justifyContent: "center",
+    width: "100%",
+    height: 48,
+    borderRadius: 14,
     backgroundColor: colors.primarySoft,
+    marginTop: 4,
   },
-  editText: { color: colors.primaryDark, fontWeight: "700" },
+  editText: { color: colors.primaryDark, fontWeight: "700", fontSize: 15 },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -190,31 +257,42 @@ const styles = StyleSheet.create({
     width: "100%",
     borderTopWidth: 1,
     borderColor: colors.border,
-    paddingTop: 12,
+    paddingTop: 14,
     marginTop: 6,
   },
-  statValue: { fontSize: 18, fontWeight: "800", color: colors.text },
-  menu: { backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowIcon: {
+  stat: { flex: 1, alignItems: "center", gap: 4 },
+  statIcon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 18,
     backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
-  rowTitle: { fontSize: 15, fontWeight: "600", color: colors.text },
+  statValue: { fontSize: 18, fontWeight: "800", color: colors.text },
+  statLabel: { fontSize: 12, color: colors.muted },
+  menu: { backgroundColor: colors.white, borderRadius: 20, borderWidth: 1, borderColor: colors.border },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  rowIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
   logout: {
     marginTop: 20,
     backgroundColor: colors.danger,
     borderRadius: 16,
-    height: 54,
+    height: 56,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
   logoutText: { color: colors.white, fontSize: 17, fontWeight: "700" },
+  version: { textAlign: "center", color: colors.muted, fontSize: 12, marginTop: 12 },
 });
