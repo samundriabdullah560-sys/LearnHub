@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, formatHours, percent } from "@/lib/theme";
-import { categoryIcon, tagStyle } from "@/lib/design";
+import { courseIcon, tagStyle } from "@/lib/design";
 
 type Props = {
   title: string;
@@ -26,7 +26,7 @@ export function CourseCard(props: Props) {
         <Image source={{ uri: props.imageUrl }} style={styles.thumb} contentFit="cover" />
       ) : (
         <View style={[styles.thumb, { backgroundColor: tag.bg }]}>
-          <Ionicons name={categoryIcon(props.category)} size={34} color={tag.fg} />
+          <Ionicons name={courseIcon(props.title, props.category)} size={34} color={tag.fg} />
         </View>
       )}
       <View style={styles.body}>

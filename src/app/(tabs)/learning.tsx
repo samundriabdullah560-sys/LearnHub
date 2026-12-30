@@ -5,7 +5,7 @@ import { useQuery } from "convex/react";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "../../../convex/_generated/api";
 import { colors, formatDuration, percent } from "@/lib/theme";
-import { categoryIcon, tagStyle } from "@/lib/design";
+import { courseIcon, tagStyle } from "@/lib/design";
 
 type Tab = "progress" | "completed" | "saved";
 
@@ -105,7 +105,7 @@ export default function Learning() {
             <Pressable key={c._id} style={styles.card} onPress={() => router.push(`/course/${c._id}`)}>
               {c.imageUrl ? null : (
                 <View style={[styles.thumb, { backgroundColor: tag.bg }]}>
-                  <Ionicons name={categoryIcon(c.category)} size={30} color={tag.fg} />
+                  <Ionicons name={courseIcon(c.title, c.category)} size={30} color={tag.fg} />
                 </View>
               )}
               <View style={styles.cardBody}>

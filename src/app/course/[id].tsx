@@ -6,6 +6,8 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { colors, formatHours, percent } from "@/lib/theme";
 import { tagStyle } from "@/lib/design";
+import { isDownloaded, removeOffline, saveOffline } from "@/lib/offline";
+import { useState } from "react";
 
 export default function CourseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -14,6 +16,7 @@ export default function CourseDetail() {
   const enroll = useMutation(api.courses.enroll);
   const toggleSave = useMutation(api.courses.toggleSave);
   const completeLesson = useMutation(api.courses.completeCurrentLesson);
+  const [downloaded, setDownloaded] = useState(() => isDownloaded(courseId));
 
   const topBar = (right?: React.ReactNode) => (
     <View style={styles.topBar}>
@@ -137,7 +140,7 @@ export default function CourseDetail() {
               ) : l.status === "locked" ? (
                 <Ionicons name="lock-closed-outline" size={16} color={colors.muted} />
               ) : (
-                <Ionicons name="download-outline" size={18} color={colors.muted} />
+                null
               )}
             </View>
           ))
@@ -159,13 +162,36 @@ export default function CourseDetail() {
             <Text style={styles.primaryText}>Complete Lesson</Text>
           </Pressable>
         )}
-        <View style={styles.offlineBtn}>
-          <Ionicons name="download-outline" size={18} color={colors.white} />
+        <Pressable
+          style={styles.offlineBtn}
+          onPress={() => {
+            try {
+              if (downloaded) {
+                removeOffline(courseId);
+                setDownloaded(false);
+              } else {
+                saveOffline({
+                  id: courseId,
+                  title: course.title,
+                  category: course.category,
+                  instructor: course.instructor,
+                  description: course.description,
+                  lessons: course.lessons.map((l) => ({ title: l.title, durationMinutes: l.durationMinutes })),
+                  savedAt: Date.now(),
+                });
+                setDownloaded(true);
+              }
+            } catch (e) {
+              Alert.alert("Masla", e instanceof Error ? e.message : "Download nahi ho saka.");
+            }
+          }}
+        >
+          <Ionicons name={downloaded ? "checkmark-done" : "download-outline"} size={18} color={colors.white} />
           <View>
-            <Text style={styles.offlineText}>Download for Offline</Text>
+            <Text style={styles.offlineText}>{downloaded ? "Downloaded (tap to remove)" : "Download for Offline"}</Text>
             <Text style={styles.offlineSub}>{course.lessonCount} lessons</Text>
           </View>
-        </View>
+        </Pressable>
       </View>
     </View>
   );
