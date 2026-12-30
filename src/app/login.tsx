@@ -47,17 +47,8 @@ export default function Login() {
       setError("Google sign-in shuru nahi ho saka.");
       return;
     }
-    const result = await WebBrowser.openAuthSessionAsync(started.redirect.toString(), "learnhub://oauth");
-    if (result.type !== "success") return; // user ne cancel kiya
-
-    const params = new URL(result.url).searchParams;
-    const code = params.get("convexAuthCode");
-    if (!code || params.get("convexAuthError")) {
-      setError("Google sign-in cancel ho gaya ya fail ho gaya.");
-      return;
-    }
-    const done = await google.signIn({ code });
-    if (done.status !== "complete") setError("Google sign-in fail ho gaya. Dobara koshish karein.");
+    // Browser khulta hai, login ke baad app wapas learnhub://oauth par aati hai (src/app/oauth.tsx).
+    await WebBrowser.openBrowserAsync(started.redirect.toString());
   }
 
   async function submit() {
