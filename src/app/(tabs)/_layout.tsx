@@ -9,6 +9,10 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: { height: 74, paddingTop: 8, backgroundColor: colors.white, borderTopColor: colors.border },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+        tabBarActiveBackgroundColor: colors.primarySoft,
+        tabBarItemStyle: { borderRadius: 16, marginHorizontal: 6 },
       }}
     >
       <Tabs.Screen
