@@ -1,0 +1,79 @@
+import { internalMutation, mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+import { getAuthUserId } from "@convex-dev/auth/server";
+
+export const createUser = internalMutation({
+  args: {
+    method: v.object({
+      name: v.literal("usernamePassword"),
+      profile: v.object({}),
+    }),
+  },
+  returns: v.id("users"),
+  handler: async (ctx) => {
+    return await ctx.db.insert("users", {});
+  },
+});
+
+export const me = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return null;
+    const user = await ctx.db.get(userId);
+    return user ? { _id: user._id, name: user.name ?? null } : null;
+  },
+});
+
+export const updateName = mutation({
+  args: { name: v.string() },
+  handler: async (ctx, { name }) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not signed in");
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error("Name khali nahi ho sakta");
+    await ctx.db.patch(userId, { name: trimmed });
+  },
+});
+
+// Stats sab real data se nikalte hain: lessons aur courses ki progress se.
+export const stats = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return null;
+
+    const enrollments = await ctx.db
+      .query("userCourses")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+    const mine = await ctx.db
+      .query("lessonProgress")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+
+    let learningMinutes = 0;
+    for (const p of mine) {
+      const lesson = await ctx.db.get(p.lessonId);
+      if (lesson) learningMinutes += lesson.durationMinutes;
+    }
+
+    let completedCourses = 0;
+    for (const e of enrollments) {
+      if (!e.enrolled) continue;
+      const lessons = await ctx.db
+        .query("lessons")
+        .withIndex("by_course", (q) => q.eq("courseId", e.courseId))
+        .collect();
+      const done = mine.filter((p) => p.courseId === e.courseId).length;
+      if (lessons.length > 0 && done >= lessons.length) completedCourses++;
+    }
+
+    return {
+      enrolled: enrollments.filter((e) => e.enrolled).length,
+      completed: completedCourses,
+      learningMinutes,
+      xp: mine.length * 10 + completedCourses * 50,
+    };
+  },
+});
