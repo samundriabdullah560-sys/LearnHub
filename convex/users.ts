@@ -1,16 +1,26 @@
 import { internalMutation, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
 
 export const createUser = internalMutation({
   args: {
-    method: v.object({
-      name: v.literal("usernamePassword"),
-      profile: v.object({}),
-    }),
+    method: v.union(
+      v.object({
+        name: v.literal("usernamePassword"),
+        profile: v.object({}),
+      }),
+      v.object({
+        name: v.literal("google"),
+        profile: vGoogleProfile,
+      }),
+    ),
   },
   returns: v.id("users"),
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
+    if (args.method.name === "google") {
+      return await ctx.db.insert("users", { name: args.method.profile.name });
+    }
     return await ctx.db.insert("users", {});
   },
 });

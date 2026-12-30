@@ -13,14 +13,19 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as WebBrowser from "expo-web-browser";
 import {
   useSignInWithUsernamePassword,
   useSignUpWithUsernamePassword,
 } from "@convex-dev/auth/methods/username-password/react";
+import { useSignInWithGoogle } from "@convex-dev/auth/methods/google/react";
 import { api } from "../../convex/_generated/api";
 import { colors } from "@/lib/theme";
 
 const logo = require("../../assets/images/icon.png");
+
+// Convex site par bridge route jo login ke baad app ko wapas bhejta hai (convex/http.ts).
+const GOOGLE_REDIRECT = `${process.env.EXPO_PUBLIC_CONVEX_SITE_URL}/mobile-return`;
 
 export default function Login() {
   const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
@@ -32,7 +37,28 @@ export default function Login() {
 
   const signIn = useSignInWithUsernamePassword(api.auth);
   const signUp = useSignUpWithUsernamePassword(api.auth);
-  const pending = signIn.pending || signUp.pending;
+  const google = useSignInWithGoogle(api.auth);
+  const pending = signIn.pending || signUp.pending || google.pending;
+
+  async function signInWithGoogle() {
+    setError(null);
+    const started = await google.signIn({ redirectTo: GOOGLE_REDIRECT });
+    if (started.status !== "redirect") {
+      setError("Google sign-in shuru nahi ho saka.");
+      return;
+    }
+    const result = await WebBrowser.openAuthSessionAsync(started.redirect.toString(), "learnhub://oauth");
+    if (result.type !== "success") return; // user ne cancel kiya
+
+    const params = new URL(result.url).searchParams;
+    const code = params.get("convexAuthCode");
+    if (!code || params.get("convexAuthError")) {
+      setError("Google sign-in cancel ho gaya ya fail ho gaya.");
+      return;
+    }
+    const done = await google.signIn({ code });
+    if (done.status !== "complete") setError("Google sign-in fail ho gaya. Dobara koshish karein.");
+  }
 
   async function submit() {
     setError(null);
@@ -134,7 +160,7 @@ export default function Login() {
         </View>
 
         <View style={styles.socialRow}>
-          <Pressable style={styles.social} onPress={() => Alert.alert("Abhi available nahi", "Google login jald aa raha hai.")}>
+          <Pressable style={styles.social} onPress={signInWithGoogle} disabled={pending}>
             <Ionicons name="logo-google" size={18} color="#DB4437" />
             <Text style={styles.socialText}>Google</Text>
           </Pressable>
