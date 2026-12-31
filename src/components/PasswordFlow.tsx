@@ -20,11 +20,13 @@ const ERRORS: Record<string, string> = {
 export function PasswordFlow({
   purpose,
   initialEmail,
+  lockEmail,
   onDone,
 }: {
   purpose: "reset" | "set";
   initialEmail?: string;
-  onDone: (email: string, password: string) => Promise<void> | void;
+  lockEmail?: boolean;
+  onDone?: (email: string, password: string) => Promise<void> | void;
 }) {
   const requestCode = useAction(api.passwordReset.requestCode);
   const confirmCode = useAction(api.passwordReset.confirmCode);
@@ -35,6 +37,7 @@ export function PasswordFlow({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const emailLocked = lockEmail === true;
 
   async function sendCode() {
     setError(null);
@@ -59,7 +62,7 @@ export function PasswordFlow({
     try {
       const res = await confirmCode({ email: email.trim(), code: code.trim(), newPassword: password, purpose });
       if (!res.ok) return setError(ERRORS[res.error] ?? "Kuch masla hua. Dobara koshish karein.");
-      await onDone(email.trim().toLowerCase(), password);
+      await onDone?.(email.trim().toLowerCase(), password);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Kuch masla hua.");
     } finally {
@@ -71,14 +74,14 @@ export function PasswordFlow({
     <View style={styles.wrap}>
       <Text style={styles.label}>Email</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, emailLocked && styles.inputLocked]}
         value={email}
         onChangeText={setEmail}
         placeholder="aap@gmail.com"
         placeholderTextColor={colors.muted}
         autoCapitalize="none"
         keyboardType="email-address"
-        editable={step === "email"}
+        editable={step === "email" && !emailLocked}
       />
 
       {step === "email" ? (
@@ -142,6 +145,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     backgroundColor: colors.white,
   },
+  inputLocked: { backgroundColor: colors.bg, color: colors.muted },
   btn: {
     marginTop: 14,
     backgroundColor: colors.primary,

@@ -6,6 +6,8 @@ export default defineSchema({
   users: defineTable({
     name: v.optional(v.string()),
     avatar: v.optional(v.id("_storage")),
+    email: v.optional(v.string()),
+    needsPassword: v.optional(v.boolean()),
   }),
 
   courses: defineTable({

@@ -174,6 +174,7 @@ export const confirmCode = action({
     });
     if (!setPassword.success) return fail("WEAK_PASSWORD");
 
+    if (purpose === "set") await ctx.runMutation(internal.users.markPasswordSet, { userId });
     await ctx.runMutation(internal.passwordReset.deleteCode, { id: row._id });
     return { ok: true as const };
   },

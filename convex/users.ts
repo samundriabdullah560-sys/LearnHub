@@ -19,7 +19,11 @@ export const createUser = internalMutation({
   returns: v.id("users"),
   handler: async (ctx, args) => {
     if (args.method.name === "google") {
-      return await ctx.db.insert("users", { name: args.method.profile.name });
+      return await ctx.db.insert("users", {
+        name: args.method.profile.name,
+        email: args.method.profile.email,
+        needsPassword: true,
+      });
     }
     return await ctx.db.insert("users", {});
   },
@@ -33,7 +37,13 @@ export const me = query({
     const user = await ctx.db.get(userId);
     if (!user) return null;
     const avatarUrl = user.avatar ? await ctx.storage.getUrl(user.avatar) : null;
-    return { _id: user._id, name: user.name ?? null, avatarUrl };
+    return {
+      _id: user._id,
+      name: user.name ?? null,
+      email: user.email ?? null,
+      needsPassword: user.needsPassword ?? false,
+      avatarUrl,
+    };
   },
 });
 
@@ -107,5 +117,13 @@ export const stats = query({
       learningMinutes,
       xp: mine.length * 10 + completedCourses * 50,
     };
+  },
+});
+
+// Password set hone ke baad Google wale account ka gate khul jata hai.
+export const markPasswordSet = internalMutation({
+  args: { userId: v.id("users") },
+  handler: async (ctx, { userId }) => {
+    await ctx.db.patch(userId, { needsPassword: false });
   },
 });

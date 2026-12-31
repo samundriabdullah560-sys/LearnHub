@@ -1,7 +1,7 @@
 import { ActivityIndicator, View } from "react-native";
 import { Stack } from "expo-router";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
-import { ConvexReactClient, useConvexAuth } from "convex/react";
+import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import * as SecureStore from "expo-secure-store";
 import { api } from "../../convex/_generated/api";
 import { colors } from "@/lib/theme";
@@ -33,8 +33,11 @@ export default function RootLayout() {
 
 function RootStack() {
   const { isLoading, isAuthenticated } = useConvexAuth();
+  const me = useQuery(api.users.me);
+  // Google se pehli dafa login par password set karna lazmi hai.
+  const needsPassword = isAuthenticated && me?.needsPassword === true;
 
-  if (isLoading) {
+  if (isLoading || (isAuthenticated && me === undefined)) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.white }}>
         <ActivityIndicator color={colors.primary} />
@@ -45,9 +48,11 @@ function RootStack() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="oauth" />
-      <Stack.Protected guard={isAuthenticated}>
+      <Stack.Protected guard={isAuthenticated && !needsPassword}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="course/[id]" />
+      </Stack.Protected>
+      <Stack.Protected guard={needsPassword}>
         <Stack.Screen name="set-password" />
       </Stack.Protected>
       <Stack.Protected guard={!isAuthenticated}>
