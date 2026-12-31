@@ -31,7 +31,29 @@ export const me = query({
     const userId = await getAuthUserId(ctx);
     if (userId === null) return null;
     const user = await ctx.db.get(userId);
-    return user ? { _id: user._id, name: user.name ?? null } : null;
+    if (!user) return null;
+    const avatarUrl = user.avatar ? await ctx.storage.getUrl(user.avatar) : null;
+    return { _id: user._id, name: user.name ?? null, avatarUrl };
+  },
+});
+
+export const generateAvatarUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Pehle login karein");
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+export const setAvatar = mutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, { storageId }) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Pehle login karein");
+    const user = await ctx.db.get(userId);
+    if (user?.avatar) await ctx.storage.delete(user.avatar);
+    await ctx.db.patch(userId, { avatar: storageId });
   },
 });
 

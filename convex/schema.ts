@@ -5,6 +5,7 @@ export default defineSchema({
   // Har account ki profile row. Login credentials auth component mein hote hain.
   users: defineTable({
     name: v.optional(v.string()),
+    avatar: v.optional(v.id("_storage")),
   }),
 
   courses: defineTable({

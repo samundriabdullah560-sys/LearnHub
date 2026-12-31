@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api } from "../../../convex/_generated/api";
 import { colors, formatDuration, percent } from "@/lib/theme";
 import { courseIcon, tagStyle } from "@/lib/design";
+import { Avatar } from "@/components/Avatar";
 
 type Tab = "progress" | "completed" | "saved";
 
@@ -54,9 +55,7 @@ export default function Learning() {
       <View style={styles.profileCard}>
         <View style={styles.profileRow}>
           <View style={styles.avatarWrap}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
-            </View>
+            <Avatar url={me?.avatarUrl} name={name} size={58} />
             <View style={styles.onlineDot} />
           </View>
           <View style={{ flex: 1, gap: 4 }}>

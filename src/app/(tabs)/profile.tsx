@@ -6,12 +6,17 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
 import { colors } from "@/lib/theme";
+import { Avatar } from "@/components/Avatar";
+import { pickAndUploadAvatar } from "@/lib/avatar";
 
 export default function Profile() {
   const me = useQuery(api.users.me);
   const stats = useQuery(api.users.stats);
   const updateName = useMutation(api.users.updateName);
+  const generateAvatarUrl = useMutation(api.users.generateAvatarUploadUrl);
+  const setAvatar = useMutation(api.users.setAvatar);
   const { signOut } = useAuthActions();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
@@ -22,6 +27,17 @@ export default function Profile() {
       setEditing(false);
     } catch (e) {
       Alert.alert("Masla", e instanceof Error ? e.message : "Save nahi ho saka.");
+    }
+  }
+
+  async function changePhoto() {
+    try {
+      await pickAndUploadAvatar(
+        () => generateAvatarUrl(),
+        (id) => setAvatar({ storageId: id as Id<"_storage"> }),
+      );
+    } catch (e) {
+      Alert.alert("Masla", e instanceof Error ? e.message : "Photo change nahi ho saki.");
     }
   }
 
@@ -46,14 +62,12 @@ export default function Profile() {
       <Text style={styles.sub}>Manage your account and preferences</Text>
 
       <View style={styles.card}>
-        <View style={styles.bigAvatarWrap}>
-          <View style={styles.bigAvatar}>
-            <Text style={styles.bigAvatarText}>{displayName.charAt(0).toUpperCase()}</Text>
-          </View>
+        <Pressable style={styles.bigAvatarWrap} onPress={changePhoto}>
+          <Avatar url={me?.avatarUrl} name={displayName} size={96} fontSize={36} style={styles.bigAvatar} />
           <View style={styles.editBadge}>
-            <Ionicons name="pencil" size={12} color={colors.white} />
+            <Ionicons name="camera" size={13} color={colors.white} />
           </View>
-        </View>
+        </Pressable>
 
         {editing ? (
           <View style={{ width: "100%", gap: 10 }}>

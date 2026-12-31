@@ -155,10 +155,6 @@ export default function Login() {
             <Ionicons name="logo-google" size={18} color="#DB4437" />
             <Text style={styles.socialText}>Google</Text>
           </Pressable>
-          <Pressable style={styles.social} onPress={() => Alert.alert("Abhi available nahi", "Facebook login jald aa raha hai.")}>
-            <Ionicons name="logo-facebook" size={18} color="#1877F2" />
-            <Text style={styles.socialText}>Facebook</Text>
-          </Pressable>
         </View>
 
         <Pressable style={styles.switchRow} onPress={() => setMode(mode === "signIn" ? "signUp" : "signIn")}>

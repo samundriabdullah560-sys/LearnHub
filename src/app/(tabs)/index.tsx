@@ -7,6 +7,7 @@ import { api } from "../../../convex/_generated/api";
 import { CourseCard } from "@/components/CourseCard";
 import { colors } from "@/lib/theme";
 import { categoryIcon } from "@/lib/design";
+import { Avatar } from "@/components/Avatar";
 
 export default function Home() {
   const me = useQuery(api.users.me);
@@ -33,9 +34,7 @@ export default function Home() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
         <View style={styles.avatarRing}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
-          </View>
+          <Avatar url={me?.avatarUrl} name={me?.name} size={44} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.hi}>Welcome back 👋</Text>
