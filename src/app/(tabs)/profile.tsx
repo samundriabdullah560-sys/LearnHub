@@ -116,6 +116,7 @@ export default function Profile() {
 
       <View style={styles.menu}>
         <MenuRow icon="book-outline" title="My Courses" sub={`${stats?.enrolled ?? 0} courses enrolled`} onPress={() => router.push("/learning")} />
+        <MenuRow icon="key-outline" title="Set Password" sub="Email aur password se login" onPress={() => router.push("/set-password")} />
         <MenuRow icon="settings-outline" title="Settings" sub="Notifications, language & more" onPress={() => soon("Settings")} />
         <MenuRow icon="notifications-outline" title="Notifications" sub="Manage alerts & reminders" onPress={() => soon("Notifications")} />
         <MenuRow icon="shield-checkmark-outline" title="Privacy & Security" sub="Password and account security" onPress={() => soon("Privacy & Security")} />

@@ -34,6 +34,16 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_course", ["userId", "courseId"]),
 
+  // Password reset / set ka OTP (hash ke saath).
+  passwordResets: defineTable({
+    email: v.string(),
+    purpose: v.union(v.literal("reset"), v.literal("set")),
+    userId: v.optional(v.id("users")),
+    codeHash: v.string(),
+    expiresAt: v.number(),
+    attempts: v.number(),
+  }).index("by_email", ["email"]),
+
   // Kaun sa lesson user ne complete kiya.
   lessonProgress: defineTable({
     userId: v.id("users"),

@@ -48,9 +48,11 @@ function RootStack() {
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="course/[id]" />
+        <Stack.Screen name="set-password" />
       </Stack.Protected>
       <Stack.Protected guard={!isAuthenticated}>
         <Stack.Screen name="login" />
+        <Stack.Screen name="forgot" />
       </Stack.Protected>
     </Stack>
   );
