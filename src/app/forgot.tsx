@@ -2,9 +2,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { PasswordFlow, useLoginAfterReset } from "@/components/PasswordFlow";
-import { colors } from "@/lib/theme";
+import { themedStyles } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
 
 export default function Forgot() {
+  const { colors } = usePrefs();
+  const styles = makeStyles(colors);
   const loginAfterReset = useLoginAfterReset();
 
   return (
@@ -26,19 +29,21 @@ export default function Forgot() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.white },
-  content: { padding: 24, paddingTop: 60 },
-  back: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
-  },
-  title: { fontSize: 28, fontWeight: "800", color: colors.text },
-  sub: { color: colors.muted, marginTop: 4, marginBottom: 12 },
-});
+const makeStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.white },
+    content: { padding: 24, paddingTop: 60 },
+    back: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 16,
+    },
+    title: { fontSize: 28, fontWeight: "800", color: colors.text },
+    sub: { color: colors.muted, marginTop: 4, marginBottom: 12 },
+  }),
+);

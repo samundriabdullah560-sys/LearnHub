@@ -1,10 +1,11 @@
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import * as SecureStore from "expo-secure-store";
 import { api } from "../../convex/_generated/api";
-import { colors } from "@/lib/theme";
+import { PrefsProvider, usePrefs } from "@/lib/prefs";
 
 const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!);
 
@@ -17,48 +18,62 @@ const tokenStorage = {
 
 export default function RootLayout() {
   return (
-    <ConvexAuthProvider
-      client={convex}
-      storage={tokenStorage}
-      api={{
-        refreshSession: api.auth.refreshSession,
-        signOut: api.auth.signOut,
-        isAuthenticated: api.auth.isAuthenticated,
-      }}
-    >
-      <RootStack />
-    </ConvexAuthProvider>
+    <PrefsProvider>
+      <ConvexAuthProvider
+        client={convex}
+        storage={tokenStorage}
+        api={{
+          refreshSession: api.auth.refreshSession,
+          signOut: api.auth.signOut,
+          isAuthenticated: api.auth.isAuthenticated,
+        }}
+      >
+        <RootStack />
+      </ConvexAuthProvider>
+    </PrefsProvider>
   );
 }
 
 function RootStack() {
+  const { colors, dark } = usePrefs();
   const { isLoading, isAuthenticated } = useConvexAuth();
   const me = useQuery(api.users.me);
   // Google se pehli dafa login par password set karna lazmi hai.
   const needsPassword = isAuthenticated && me?.needsPassword === true;
 
-  if (isLoading || (isAuthenticated && me === undefined)) {
-    return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.white }}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
-  }
+  // Spinner Stack ke upar overlay hota hai, Stack ko unmount nahi karta, taake Google wali oauth screen na toote.
+  const booting = isLoading || (isAuthenticated && me === undefined);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="oauth" />
-      <Stack.Protected guard={isAuthenticated && !needsPassword}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="course/[id]" />
-      </Stack.Protected>
-      <Stack.Protected guard={needsPassword}>
-        <Stack.Screen name="set-password" />
-      </Stack.Protected>
-      <Stack.Protected guard={!isAuthenticated}>
-        <Stack.Screen name="login" />
-        <Stack.Screen name="forgot" />
-      </Stack.Protected>
-    </Stack>
+    // Keyboard khulne par poori app ka area keyboard ke upar shrink hota hai, taake input chhupne na paye.
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <StatusBar style={dark ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Screen name="oauth" />
+        <Stack.Protected guard={isAuthenticated && !needsPassword}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="course/[id]" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="privacy" />
+          <Stack.Screen name="help" />
+          <Stack.Screen name="about" />
+        </Stack.Protected>
+        <Stack.Protected guard={needsPassword}>
+          <Stack.Screen name="set-password" />
+        </Stack.Protected>
+        <Stack.Protected guard={!isAuthenticated}>
+          <Stack.Screen name="login" />
+          <Stack.Screen name="forgot" />
+        </Stack.Protected>
+      </Stack>
+      {booting ? (
+        <View
+          pointerEvents="auto"
+          style={{ ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}
+        >
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
   );
 }

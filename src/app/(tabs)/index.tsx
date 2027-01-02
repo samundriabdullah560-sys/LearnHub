@@ -5,11 +5,14 @@ import { useQuery } from "convex/react";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "../../../convex/_generated/api";
 import { CourseCard } from "@/components/CourseCard";
-import { colors } from "@/lib/theme";
+import { themedStyles } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
 import { categoryIcon } from "@/lib/design";
 import { Avatar } from "@/components/Avatar";
 
 export default function Home() {
+  const { colors, t } = usePrefs();
+  const styles = makeStyles(colors);
   const me = useQuery(api.users.me);
   const courses = useQuery(api.courses.listCourses);
   const mine = useQuery(api.courses.myCourses);
@@ -27,8 +30,7 @@ export default function Home() {
   );
   const enrolled = (mine ?? []).filter((c) => c.enrolled);
   const recommended = matches.filter((c) => !c.enrolled);
-  const firstName = me?.name?.split(" ")[0] ?? "Student";
-  const initial = (me?.name ?? "S").charAt(0).toUpperCase();
+  const firstName = me?.name?.split(" ")[0] ?? t("Student");
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -37,8 +39,10 @@ export default function Home() {
           <Avatar url={me?.avatarUrl} name={me?.name} size={44} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.hi}>Welcome back 👋</Text>
-          <Text style={styles.title}>Hello, {firstName}</Text>
+          <Text style={styles.hi}>{t("Welcome back 👋")}</Text>
+          <Text style={styles.title}>
+            {t("Hello")}, {firstName}
+          </Text>
         </View>
         <Pressable style={styles.bell} onPress={() => {}}>
           <Ionicons name="notifications-outline" size={20} color={colors.text} />
@@ -50,13 +54,13 @@ export default function Home() {
         <Ionicons name="search-outline" size={20} color={colors.muted} />
         <TextInput
           style={styles.search}
-          placeholder="Search courses, topics..."
+          placeholder={t("Search courses, topics...")}
           placeholderTextColor={colors.muted}
           value={search}
           onChangeText={setSearch}
         />
         <Pressable style={styles.filterBtn}>
-          <Ionicons name="options-outline" size={18} color={colors.white} />
+          <Ionicons name="options-outline" size={18} color={colors.onPrimary} />
         </Pressable>
       </View>
 
@@ -68,9 +72,9 @@ export default function Home() {
               <Ionicons
                 name={c === "All" ? "grid-outline" : categoryIcon(c)}
                 size={15}
-                color={active ? colors.white : colors.text}
+                color={active ? colors.onPrimary : colors.text}
               />
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>{c}</Text>
+              <Text style={[styles.chipText, active && styles.chipTextActive]}>{c === "All" ? t("All") : c}</Text>
             </Pressable>
           );
         })}
@@ -78,24 +82,24 @@ export default function Home() {
 
       <View style={styles.banner}>
         <View style={{ flex: 1, gap: 6 }}>
-          <Text style={styles.bannerSmall}>LEARN ANYTIME, ANYWHERE</Text>
-          <Text style={styles.bannerTitle}>Continue Learning</Text>
+          <Text style={styles.bannerSmall}>{t("LEARN ANYTIME, ANYWHERE")}</Text>
+          <Text style={styles.bannerTitle}>{t("Continue Learning")}</Text>
           <Text style={styles.bannerSub}>
-            with {courses?.length ?? 0} course{courses?.length === 1 ? "" : "s"}
+            {courses?.length ?? 0} {t("courses")}
           </Text>
           <View style={styles.bannerBtn}>
-            <Text style={styles.bannerBtnText}>Explore Courses</Text>
+            <Text style={styles.bannerBtnText}>{t("Explore Courses")}</Text>
             <Ionicons name="arrow-forward" size={14} color={colors.primaryDark} />
           </View>
         </View>
       </View>
 
       <View style={styles.sectionRow}>
-        <Text style={styles.section}>My Courses</Text>
-        <Text style={styles.seeAll}>See All ›</Text>
+        <Text style={styles.section}>{t("My Courses")}</Text>
+        <Text style={styles.seeAll}>{t("See All")} ›</Text>
       </View>
       {mine === undefined ? null : enrolled.length === 0 ? (
-        <Text style={styles.empty}>Abhi aap kisi course mein enrolled nahi hain.</Text>
+        <Text style={styles.empty}>{t("You are not enrolled in any course yet.")}</Text>
       ) : (
         enrolled.map((c) => (
           <CourseCard
@@ -114,12 +118,12 @@ export default function Home() {
       )}
 
       <View style={styles.sectionRow}>
-        <Text style={styles.section}>Recommended for You</Text>
-        <Text style={styles.seeAll}>See All ›</Text>
+        <Text style={styles.section}>{t("Recommended for You")}</Text>
+        <Text style={styles.seeAll}>{t("See All")} ›</Text>
       </View>
       {courses === undefined ? null : recommended.length === 0 ? (
         <Text style={styles.empty}>
-          {(courses?.length ?? 0) === 0 ? "Abhi koi course nahi hai." : "Koi course nahi mila."}
+          {(courses?.length ?? 0) === 0 ? t("No courses available yet.") : t("No course found.")}
         </Text>
       ) : (
         recommended.map((c) => (
@@ -139,106 +143,99 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 18, paddingTop: 58, paddingBottom: 28 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 18 },
-  avatarRing: {
-    padding: 2,
-    borderRadius: 30,
-    borderWidth: 2,
-    borderColor: colors.primary,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: { color: colors.primaryDark, fontWeight: "800", fontSize: 18 },
-  hi: { color: colors.muted, fontSize: 13 },
-  title: { fontSize: 24, fontWeight: "800", color: colors.text },
-  bell: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  dot: {
-    position: "absolute",
-    top: 10,
-    right: 11,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primary,
-  },
-  searchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingLeft: 14,
-    paddingRight: 6,
-    height: 52,
-    marginBottom: 14,
-  },
-  search: { flex: 1, fontSize: 15, color: colors.text },
-  filterBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 14,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { color: colors.text, fontWeight: "600", fontSize: 14 },
-  chipTextActive: { color: colors.white },
-  banner: {
-    backgroundColor: colors.primary,
-    borderRadius: 22,
-    padding: 22,
-    marginBottom: 22,
-    overflow: "hidden",
-  },
-  bannerSmall: { color: "#D1FADF", fontSize: 11, fontWeight: "700", letterSpacing: 1 },
-  bannerTitle: { color: colors.white, fontSize: 26, fontWeight: "800" },
-  bannerSub: { color: colors.white, fontSize: 15, opacity: 0.95 },
-  bannerBtn: {
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: colors.white,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    marginTop: 8,
-  },
-  bannerBtnText: { color: colors.primaryDark, fontWeight: "700", fontSize: 13 },
-  sectionRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  section: { fontSize: 19, fontWeight: "800", color: colors.text },
-  seeAll: { color: colors.primary, fontWeight: "700", fontSize: 14 },
-  empty: { color: colors.muted, marginBottom: 18 },
-});
+const makeStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.bg },
+    content: { padding: 18, paddingTop: 58, paddingBottom: 28 },
+    header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 18 },
+    avatarRing: {
+      padding: 2,
+      borderRadius: 30,
+      borderWidth: 2,
+      borderColor: colors.primary,
+    },
+    hi: { color: colors.muted, fontSize: 13 },
+    title: { fontSize: 24, fontWeight: "800", color: colors.text },
+    bell: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.white,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    dot: {
+      position: "absolute",
+      top: 10,
+      right: 11,
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.primary,
+    },
+    searchRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      backgroundColor: colors.white,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingLeft: 14,
+      paddingRight: 6,
+      height: 52,
+      marginBottom: 14,
+    },
+    search: { flex: 1, fontSize: 15, color: colors.text },
+    filterBtn: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    chip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      borderRadius: 14,
+      backgroundColor: colors.white,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipText: { color: colors.text, fontWeight: "600", fontSize: 14 },
+    chipTextActive: { color: colors.onPrimary },
+    banner: {
+      backgroundColor: colors.primary,
+      borderRadius: 22,
+      padding: 22,
+      marginBottom: 22,
+      overflow: "hidden",
+    },
+    bannerSmall: { color: "#D1FADF", fontSize: 11, fontWeight: "700", letterSpacing: 1 },
+    bannerTitle: { color: colors.onPrimary, fontSize: 26, fontWeight: "800" },
+    bannerSub: { color: colors.onPrimary, fontSize: 15, opacity: 0.95 },
+    bannerBtn: {
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: colors.white,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 12,
+      marginTop: 8,
+    },
+    bannerBtnText: { color: colors.primaryDark, fontWeight: "700", fontSize: 13 },
+    sectionRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+    section: { fontSize: 19, fontWeight: "800", color: colors.text },
+    seeAll: { color: colors.primary, fontWeight: "700", fontSize: 14 },
+    empty: { color: colors.muted, marginBottom: 18 },
+  }),
+);

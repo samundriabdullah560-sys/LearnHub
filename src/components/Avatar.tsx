@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
-import { colors } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
+import { themedStyles } from "@/lib/theme";
 
 // Profile photo agar ho to wo, warna naam ka pehla harf.
 export function Avatar({
@@ -16,6 +17,8 @@ export function Avatar({
   style?: StyleProp<ViewStyle>;
   fontSize?: number;
 }) {
+  const { colors } = usePrefs();
+  const styles = avatarStyles(colors);
   const radius = size / 2;
   if (url) {
     return <Image source={{ uri: url }} style={[{ width: size, height: size, borderRadius: radius }, style]} contentFit="cover" />;
@@ -27,7 +30,7 @@ export function Avatar({
   );
 }
 
-const styles = StyleSheet.create({
-  box: { backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
-  text: { color: colors.primaryDark, fontWeight: "800" },
-});
+const avatarStyles = themedStyles((colors) => ({
+  box: { backgroundColor: colors.primarySoft, alignItems: "center" as const, justifyContent: "center" as const },
+  text: { color: colors.primaryDark, fontWeight: "800" as const },
+}));

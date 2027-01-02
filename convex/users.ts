@@ -1,4 +1,4 @@
-import { internalMutation, mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
@@ -125,5 +125,18 @@ export const markPasswordSet = internalMutation({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
     await ctx.db.patch(userId, { needsPassword: false });
+  },
+});
+
+// Forgot password ke liye: email se user dhundhta hai (Google wale account ka username nahi hota).
+export const findByEmail = internalQuery({
+  args: { email: v.string() },
+  returns: v.union(v.id("users"), v.null()),
+  handler: async (ctx, { email }) => {
+    const user = await ctx.db
+      .query("users")
+      .filter((q) => q.eq(q.field("email"), email))
+      .first();
+    return user?._id ?? null;
   },
 });

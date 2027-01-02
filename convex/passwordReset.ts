@@ -102,8 +102,14 @@ export const requestCode = action({
     const existing = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username: email });
 
     if (purpose === "reset") {
-      if (existing === null) return null;
-      userId = existing as Id<"users">;
+      if (existing !== null) {
+        userId = existing as Id<"users">;
+      } else {
+        // Google wale account ka username nahi hota, is liye users table mein email se dhundhte hain.
+        const byEmail = await ctx.runQuery(internal.users.findByEmail, { email });
+        if (byEmail === null) return null;
+        userId = byEmail;
+      }
     } else {
       const me = await getAuthUserId(ctx);
       if (me === null) throw new Error("Pehle login karein.");
@@ -120,6 +126,52 @@ export const requestCode = action({
     });
     await sendCodeEmail(email, code);
     return null;
+  },
+});
+
+// Google se login user ki email pehle hi Google ne verify ki hai, is liye yahan OTP nahi manga jata.
+export const loadUserEmail = internalQuery({
+  args: { userId: v.id("users") },
+  returns: v.union(v.string(), v.null()),
+  handler: async (ctx, { userId }) => {
+    const user = await ctx.db.get(userId);
+    return user?.email ?? null;
+  },
+});
+
+// Google wale user ka password seedha set karta hai (login zaroori hai, email OTP nahi).
+export const setPasswordAfterGoogle = action({
+  args: { password: v.string() },
+  returns: v.union(
+    v.object({ ok: v.literal(true) }),
+    v.object({ ok: v.literal(false), error: v.string() }),
+  ),
+  handler: async (ctx, { password }) => {
+    const fail = (error: string) => ({ ok: false as const, error });
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return fail("NOT_LOGGED_IN");
+    if (password.length < MIN_PASSWORD) return fail("WEAK_PASSWORD");
+
+    const rawEmail = await ctx.runQuery(internal.passwordReset.loadUserEmail, { userId });
+    if (!rawEmail) return fail("NO_EMAIL");
+    const email = normalize(rawEmail);
+
+    const existing = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username: email });
+    if (existing !== null && existing !== userId) return fail("TAKEN");
+    if (existing === null) {
+      const setUsername = await ctx.runMutation(components.authUsername.public.setUsername, { userId, username: email });
+      if (!setUsername.success) return fail("TAKEN");
+    }
+
+    const setPassword = await ctx.runMutation(components.authPassword.public._internal_dangerous_setPassword, {
+      userId,
+      password,
+      minimumLength: MIN_PASSWORD,
+    });
+    if (!setPassword.success) return fail("WEAK_PASSWORD");
+
+    await ctx.runMutation(internal.users.markPasswordSet, { userId });
+    return { ok: true as const };
   },
 });
 
@@ -152,9 +204,17 @@ export const confirmCode = action({
 
     let userId: Id<"users">;
     if (purpose === "reset") {
+      if (row.userId === undefined) return fail("NO_CODE");
+      userId = row.userId;
+      // Agar ye email username nahi hai (Google wala account), to ab ye username ban jata hai.
       const found = await ctx.runQuery(components.authUsername.public.getUserIdByUsername, { username: email });
-      if (found === null) return fail("NO_CODE");
-      userId = found as Id<"users">;
+      if (found === null) {
+        const setUsername = await ctx.runMutation(components.authUsername.public.setUsername, {
+          userId,
+          username: email,
+        });
+        if (!setUsername.success) return fail("TAKEN");
+      }
     } else {
       const me = await getAuthUserId(ctx);
       if (me === null || me !== row.userId) return fail("NOT_LOGGED_IN");

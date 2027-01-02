@@ -3,7 +3,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { useAction } from "convex/react";
 import { useSignInWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
 import { api } from "../../convex/_generated/api";
-import { colors } from "@/lib/theme";
+import { themedStyles } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
 
 const ERRORS: Record<string, string> = {
   NO_CODE: "Code nahi mila. Dobara code mangwayen.",
@@ -28,6 +29,8 @@ export function PasswordFlow({
   lockEmail?: boolean;
   onDone?: (email: string, password: string) => Promise<void> | void;
 }) {
+  const { colors } = usePrefs();
+  const styles = makeStyles(colors);
   const requestCode = useAction(api.passwordReset.requestCode);
   const confirmCode = useAction(api.passwordReset.confirmCode);
   const [step, setStep] = useState<"email" | "code">("email");
@@ -86,7 +89,7 @@ export function PasswordFlow({
 
       {step === "email" ? (
         <Pressable style={[styles.btn, busy && { opacity: 0.7 }]} onPress={sendCode} disabled={busy}>
-          {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.btnText}>Code bhejein</Text>}
+          {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.btnText}>Code bhejein</Text>}
         </Pressable>
       ) : (
         <>
@@ -110,7 +113,11 @@ export function PasswordFlow({
             autoCapitalize="none"
           />
           <Pressable style={[styles.btn, busy && { opacity: 0.7 }]} onPress={submit} disabled={busy}>
-            {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.btnText}>Password save karein</Text>}
+            {busy ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <Text style={styles.btnText}>Password save karein</Text>
+            )}
           </Pressable>
           <Pressable onPress={sendCode} disabled={busy}>
             <Text style={styles.link}>Code dobara bhejein</Text>
@@ -132,30 +139,32 @@ export function useLoginAfterReset() {
   };
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: 8 },
-  label: { fontSize: 14, fontWeight: "600", color: colors.text, marginTop: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-    height: 52,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    color: colors.text,
-    backgroundColor: colors.white,
-  },
-  inputLocked: { backgroundColor: colors.bg, color: colors.muted },
-  btn: {
-    marginTop: 14,
-    backgroundColor: colors.primary,
-    borderRadius: 16,
-    height: 54,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: { color: colors.white, fontSize: 16, fontWeight: "700" },
-  link: { color: colors.primary, fontWeight: "700", textAlign: "center", marginTop: 10 },
-  info: { color: colors.primaryDark, marginTop: 8 },
-  error: { color: colors.danger, marginTop: 8 },
-});
+const makeStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    wrap: { gap: 8 },
+    label: { fontSize: 14, fontWeight: "600", color: colors.text, marginTop: 8 },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      height: 52,
+      paddingHorizontal: 14,
+      fontSize: 15,
+      color: colors.text,
+      backgroundColor: colors.white,
+    },
+    inputLocked: { backgroundColor: colors.bg, color: colors.muted },
+    btn: {
+      marginTop: 14,
+      backgroundColor: colors.primary,
+      borderRadius: 16,
+      height: 54,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    btnText: { color: colors.onPrimary, fontSize: 16, fontWeight: "700" },
+    link: { color: colors.primary, fontWeight: "700", textAlign: "center", marginTop: 10 },
+    info: { color: colors.primaryDark, marginTop: 8 },
+    error: { color: colors.danger, marginTop: 8 },
+  }),
+);

@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, formatHours, percent } from "@/lib/theme";
+import { formatHours, percent, themedStyles } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
 import { courseIcon, tagStyle } from "@/lib/design";
 
 type Props = {
@@ -18,6 +19,8 @@ type Props = {
 
 // Home aur Learning dono ke liye ek hi card, design ki tarah.
 export function CourseCard(props: Props) {
+  const { colors, t } = usePrefs();
+  const styles = cardStyles(colors);
   const pct = percent(props.completedCount ?? 0, props.lessonCount);
   const tag = tagStyle(props.category);
   return (
@@ -39,7 +42,7 @@ export function CourseCard(props: Props) {
         <View style={styles.metaRow}>
           <Ionicons name="time-outline" size={13} color={colors.muted} />
           <Text style={styles.meta}>
-            {props.lessonCount} Lessons • {formatHours(props.totalMinutes)}
+            {props.lessonCount} {t("Lessons")} • {formatHours(props.totalMinutes)}
           </Text>
         </View>
         {props.showProgress ? (
@@ -48,8 +51,10 @@ export function CourseCard(props: Props) {
               <View style={[styles.fill, { width: `${pct}%` }]} />
             </View>
             <View style={styles.progressRow}>
-              <Text style={styles.pct}>{pct}% Completed</Text>
-              <Text style={styles.continue}>Continue ›</Text>
+              <Text style={styles.pct}>
+                {pct}% {t("Completed")}
+              </Text>
+              <Text style={styles.continue}>{t("Continue ›")}</Text>
             </View>
           </>
         ) : null}
@@ -58,34 +63,36 @@ export function CourseCard(props: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    backgroundColor: colors.white,
-    borderRadius: 18,
-    padding: 12,
-    gap: 12,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  thumb: {
-    width: 112,
-    height: 112,
-    borderRadius: 14,
-    backgroundColor: colors.dark,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  body: { flex: 1, justifyContent: "center", gap: 4 },
-  tag: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  tagText: { fontSize: 10, fontWeight: "700", letterSpacing: 0.4 },
-  title: { fontSize: 16, fontWeight: "800", color: colors.text },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  meta: { fontSize: 12, color: colors.muted },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.border, marginTop: 6, overflow: "hidden" },
-  fill: { height: 6, backgroundColor: colors.primary, borderRadius: 3 },
-  progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 2 },
-  pct: { fontSize: 12, color: colors.muted },
-  continue: { fontSize: 13, fontWeight: "700", color: colors.primary },
-});
+const cardStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: "row",
+      backgroundColor: colors.white,
+      borderRadius: 18,
+      padding: 12,
+      gap: 12,
+      marginBottom: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    thumb: {
+      width: 112,
+      height: 112,
+      borderRadius: 14,
+      backgroundColor: colors.dark,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    body: { flex: 1, justifyContent: "center", gap: 4 },
+    tag: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+    tagText: { fontSize: 10, fontWeight: "700", letterSpacing: 0.4 },
+    title: { fontSize: 16, fontWeight: "800", color: colors.text },
+    metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+    meta: { fontSize: 12, color: colors.muted },
+    track: { height: 6, borderRadius: 3, backgroundColor: colors.border, marginTop: 6, overflow: "hidden" },
+    fill: { height: 6, backgroundColor: colors.primary, borderRadius: 3 },
+    progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 2 },
+    pct: { fontSize: 12, color: colors.muted },
+    continue: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  }),
+);
